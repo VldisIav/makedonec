@@ -1,26 +1,101 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-accent: #ff621d;
+  --color-accent-hover: #eb4e09;
+  --color-accent-disabled: #ffb797;
+}
+body {
+  background: #100d0c;
+  color: #fafaf9;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  button:not(:disabled):not([aria-disabled="true"]),
+  a[href],
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  input[type="checkbox"]:not(:disabled) {
+    cursor: pointer;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  button:disabled,
+  [aria-disabled="true"],
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 16mm;
+  }
+
+  body:has(#campaign-print-report) {
+    display: block !important;
+    background: #fff !important;
+    color: #241810 !important;
+  }
+
+  /* Убираем сайдбар, кнопки и всё остальное, кроме ветки отчёта. */
+  body:has(#campaign-print-report)
+    :not(
+      #campaign-print-report,
+      #campaign-print-report *,
+      :has(#campaign-print-report)
+    ) {
+    display: none !important;
+  }
+
+  body:has(#campaign-print-report) :has(#campaign-print-report) {
+    display: block !important;
+    min-height: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  #campaign-print-report {
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #241810 !important;
+  }
+
+  #campaign-print-report :is(h1, h2, p, li, span) {
+    color: inherit !important;
+  }
+
+  #campaign-print-report .campaign-report-stamp {
+    color: #8b4f31 !important;
+    border-color: currentColor !important;
+    break-inside: avoid;
+  }
+
+  #campaign-print-report li {
+    break-inside: avoid;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .campaign-stamp-enter {
+    animation: campaign-stamp-in 320ms ease-out both;
+  }
+}
+
+@keyframes campaign-stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.3) rotate(-12deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
 }
