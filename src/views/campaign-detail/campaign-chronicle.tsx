@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { today, type Task } from "@/entities/campaign";
 import { dateLabel } from "@/features/add-campaign-task";
-import { change, useCampaigns } from "@/features/manage-expeditions";
+import { change } from "@/features/manage-expeditions";
 import { button, input, panel } from "@/shared/ui";
 import { downloadCampaignReport } from "./download-campaign-report";
 import { TaskDoneStamp } from "@/entities/campaign/ui/task-title";
@@ -22,7 +22,6 @@ type Props = {
 };
 
 export function CampaignChronicle({ campaign }: Props) {
-  const campaigns = useCampaigns();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const [newCampaignId, setNewCampaignId] = useState("");
@@ -78,11 +77,6 @@ export function CampaignChronicle({ campaign }: Props) {
       setError(
         "Укажи название и период до 366 дней, начиная не раньше сегодня.",
       );
-      return;
-    }
-
-    if (campaigns.some((item) => item.start <= end && item.end >= start)) {
-      setError("Даты пересекаются с другим походом.");
       return;
     }
 
