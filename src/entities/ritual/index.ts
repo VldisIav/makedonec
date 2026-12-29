@@ -1,3 +1,5 @@
+import { readStorage, storageKeys, writeStorage } from "@/shared/lib/storage";
+
 export type RitualItem = { id: string; title: string };
 
 type RitualDay = {
@@ -15,7 +17,7 @@ const defaults: RitualItem[] = [
 ];
 
 function read(key: string): unknown {
-  const raw = localStorage.getItem(key);
+  const raw = readStorage(key);
   if (raw === null) return null;
 
   try {
@@ -45,7 +47,7 @@ export function readRitualTemplate(): RitualItem[] {
 }
 
 export function saveRitualTemplate(items: RitualItem[]) {
-  localStorage.setItem(templateKey, JSON.stringify(items));
+  writeStorage(templateKey, JSON.stringify(items));
 }
 
 export function readRitualDay(day: string): RitualDay & { frozen: boolean } {
@@ -92,14 +94,14 @@ export function saveRitualDay(
   items: RitualItem[],
   checked: string[],
 ) {
-  localStorage.setItem(dayKey(day), JSON.stringify({ items, checked }));
+  writeStorage(dayKey(day), JSON.stringify({ items, checked }));
 }
 
 export function readRitualHistory() {
   const prefix = "makedonec:ritual:";
   const history: Record<string, { checked: number; total: number }> = {};
 
-  for (const key of Object.keys(localStorage)) {
+  for (const key of storageKeys()) {
     if (!key.startsWith(prefix)) continue;
 
     const day = key.slice(prefix.length);

@@ -27,7 +27,7 @@ function Sidebar() {
       >
         <span className="relative size-14 shrink-0 overflow-hidden rounded-full border border-[#92633d] bg-[#2a1b11] shadow-[0_0_18px_#d6a06f26] motion-safe:transition-shadow group-hover:shadow-[0_0_24px_#ff621d44]">
           <Image
-            src="/brand/alexander.jpg"
+            src="/brand/македонский1.jpg"
             alt=""
             fill
             sizes="56px"

@@ -17,7 +17,7 @@ export const campaignCovers = {
   art04: {
     label: "04 · Македонский",
     src: "/brand/македонский4.jpg",
-    position: "center center",
+    position: "center 30%",
   },
   art05: {
     label: "05 · Македонский",
@@ -27,7 +27,7 @@ export const campaignCovers = {
   art06: {
     label: "06 · Македонский",
     src: "/brand/македонский6.jpg",
-    position: "center center",
+    position: "center 60%",
   },
   art07: {
     label: "07 · Македонский",
