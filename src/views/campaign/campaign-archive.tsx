@@ -8,6 +8,7 @@ import {
   type CampaignCoverId,
 } from "@/entities/campaign/covers";
 import { dateLabel } from "@/features/add-campaign-task";
+import { DeleteCampaignButton } from "./delete-campaign-button";
 
 type ArchivedCampaign = {
   id: string;
@@ -20,8 +21,10 @@ type ArchivedCampaign = {
 
 export function CampaignArchive({
   campaigns,
+  onDelete,
 }: {
   campaigns: ArchivedCampaign[];
+  onDelete: (campaign: { id: string; name: string }) => void;
 }) {
   if (!campaigns.length) return null;
 
@@ -77,6 +80,13 @@ export function CampaignArchive({
                   </p>
                 </div>
               </Link>
+              <DeleteCampaignButton
+                name={campaign.name}
+                onConfirm={() =>
+                  onDelete({ id: campaign.id, name: campaign.name })
+                }
+                className="mt-2 cursor-pointer text-sm text-red-300 hover:text-red-200"
+              />
             </li>
           );
         })}

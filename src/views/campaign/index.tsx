@@ -10,15 +10,45 @@ import { TaskGroups } from "./task-groups";
 
 import { getTaskNumbers } from "./task-numbers";
 import { CampaignArchive } from "./campaign-archive";
+import { DeleteCampaignButton } from "./delete-campaign-button";
 import { campaignCovers, isCampaignCoverId } from "@/entities/campaign/covers";
 import { DailyRitual } from "@/widgets/daily-ritual";
 import quotes from "./quotes.json";
 const secondary =
   "rounded-xl border border-[#674835] px-4 py-2.5 text-sm text-[#f0c7a5] hover:bg-[#35241a]";
+const ACTIVE_CAMPAIGN_KEY = "makedonec:active-campaign:v1";
+
+function readActiveCampaignId() {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(ACTIVE_CAMPAIGN_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function saveActiveCampaignId(id: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(ACTIVE_CAMPAIGN_KEY, id);
+  } catch {
+    // Хранилище недоступно — работаем без сохранения выбора.
+  }
+}
+
+function clearActiveCampaignId() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(ACTIVE_CAMPAIGN_KEY);
+  } catch {
+    // Хранилище недоступно — очищать нечего.
+  }
+}
+
 export function Campaign() {
   const items = useCampaigns();
   const [now, setNow] = useState("");
-  const [id, setId] = useState("");
+  const [id, setId] = useState(readActiveCampaignId);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const [dayFlash, setDayFlash] = useState<{
@@ -88,19 +118,36 @@ export function Campaign() {
       setError("Укажи название и корректный период до 366 дней.");
       return;
     }
-    if (items.some((x) => x.start <= end && x.end >= start)) {
-      setError("Даты пересекаются с другим походом.");
-      return;
-    }
     const next = crypto.randomUUID();
     change((xs) => [
       { id: next, name, start, end, approved: false, tasks: [], coverId },
       ...xs,
     ]);
     setId(next);
+    saveActiveCampaignId(next);
     setCreating(false);
     setError("");
   }
+  function removeCampaign(target: { id: string; name: string }) {
+    change((xs) => xs.filter((x) => x.id !== target.id));
+
+    if (target.id === id || readActiveCampaignId() === target.id) {
+      const remaining = items.filter(
+        (x) => x.id !== target.id && x.end >= now,
+      );
+      const next =
+        remaining.find((x) => x.start <= now) ?? remaining[0];
+
+      if (next) {
+        setId(next.id);
+        saveActiveCampaignId(next.id);
+      } else {
+        setId("");
+        clearActiveCampaignId();
+      }
+    }
+  }
+
   function removeTask(taskId: string) {
     if (!c || c.end < today()) return;
 
@@ -146,17 +193,24 @@ export function Campaign() {
             Журнал кампании
           </p>
           {c && (
-            <button
-              type="button"
-              className={secondary}
-              aria-expanded={creating}
-              onClick={() => {
-                setCreating((v) => !v);
-                setError("");
-              }}
-            >
-              {creating ? "Закрыть форму" : "+ Новый поход"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <DeleteCampaignButton
+                name={c.name}
+                onConfirm={() => removeCampaign(c)}
+                className={secondary}
+              />
+              <button
+                type="button"
+                className={secondary}
+                aria-expanded={creating}
+                onClick={() => {
+                  setCreating((v) => !v);
+                  setError("");
+                }}
+              >
+                {creating ? "Закрыть форму" : "+ Новый поход"}
+              </button>
+            </div>
           )}
         </div>
         <div>
@@ -209,7 +263,10 @@ export function Campaign() {
             <Select
               label="Выбрать поход"
               value={c.id}
-              onChange={setId}
+              onChange={(nextId) => {
+                setId(nextId);
+                saveActiveCampaignId(nextId);
+              }}
               options={selectable.map((x) => ({
                 value: x.id,
                 label: x.name,
@@ -391,7 +448,7 @@ export function Campaign() {
           </footer>
         </>
       )}
-      <CampaignArchive campaigns={archived} />
+      <CampaignArchive campaigns={archived} onDelete={removeCampaign} />
     </div>
   );
 }
