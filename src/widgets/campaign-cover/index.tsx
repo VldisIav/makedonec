@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export function CampaignCover({
   children,
-  src = "/brand/alexander.jpg",
+  src = "/brand/македонский1.jpg",
   position = "center 32%",
 }: {
   children: ReactNode;
